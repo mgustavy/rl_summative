@@ -42,7 +42,7 @@ HYPERPARAMS = [
     (10, 1e-3, 100000, 256, 0.99, 0.15, 500,  [256, 256]),
 ]
 
-TOTAL_TIMESTEPS = 50_000  # per run (increase for better results)
+TOTAL_TIMESTEPS = 100_000  # per run
 EVAL_EPISODES = 10
 
 

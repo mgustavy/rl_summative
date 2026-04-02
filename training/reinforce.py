@@ -31,7 +31,7 @@ import environment  # noqa: F401, E402
 RESULTS_DIR = os.path.join(os.path.dirname(__file__), "..", "results")
 MODEL_DIR = os.path.join(os.path.dirname(__file__), "..", "models", "pg")
 
-TOTAL_EPISODES = 500  # per run
+TOTAL_EPISODES = 1000  # per run
 EVAL_EPISODES = 10
 
 # ---------- hyperparameter configurations ----------

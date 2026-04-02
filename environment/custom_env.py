@@ -153,10 +153,12 @@ class CropMarketEnv(gym.Env):
             reward -= 0.2
 
         elif action == self.HARVEST:
-            if s["growth_stage"] >= 0.6 and s["crop_quantity"] > 0:
-                harvest_amt = s["crop_quantity"] * s["crop_health"] * 0.5
+            if s["growth_stage"] >= 0.6 and s["crop_quantity"] > 0.1:
+                harvest_amt = s["crop_quantity"] * s["crop_health"] * 0.3
                 s["inventory"] = np.clip(s["inventory"] + harvest_amt, 0, 1)
-                s["crop_quantity"] = np.clip(s["crop_quantity"] - 0.5, 0, 1)
+                s["crop_quantity"] = np.clip(s["crop_quantity"] - 0.3, 0, 1)
+                # After harvest, crops start regrowing from earlier stage
+                s["growth_stage"] = max(0.2, s["growth_stage"] - 0.4)
                 quality_bonus = harvest_amt * s["crop_health"] * 5.0
                 reward += quality_bonus
             else:
@@ -218,15 +220,20 @@ class CropMarketEnv(gym.Env):
         # crop health affected by pests, disease, moisture
         health_decay = (s["pest_level"] * 0.08 + s["disease_level"] * 0.06 +
                         max(0, 0.3 - s["soil_moisture"]) * 0.1)
-        health_regen = 0.02 if s["soil_moisture"] > 0.4 else 0.0
+        health_regen = 0.03 if s["soil_moisture"] > 0.4 else 0.005
         s["crop_health"] = np.clip(
             s["crop_health"] - health_decay + health_regen, 0, 1
         )
 
         # crop growth (only if healthy enough)
         if s["crop_health"] > 0.3:
-            growth_rate = 0.012 * s["crop_health"]
+            growth_rate = 0.015 * s["crop_health"]
             s["growth_stage"] = np.clip(s["growth_stage"] + growth_rate, 0, 1)
+
+        # crop quantity naturally regrows if there's some remaining
+        if s["crop_quantity"] > 0.05 and s["crop_health"] > 0.2:
+            regrowth = 0.01 * s["crop_health"] * s["soil_moisture"]
+            s["crop_quantity"] = np.clip(s["crop_quantity"] + regrowth, 0, 1)
 
         # market price fluctuation
         for key in ["market_price_A", "market_price_B"]:

@@ -26,7 +26,7 @@ import gymnasium as gym  # noqa: E402
 
 RESULTS_DIR = os.path.join(os.path.dirname(__file__), "..", "results")
 MODEL_DIR = os.path.join(os.path.dirname(__file__), "..", "models", "pg")
-TOTAL_TIMESTEPS = 50_000
+TOTAL_TIMESTEPS = 100_000
 EVAL_EPISODES = 10
 
 # ---------- PPO hyperparameter configurations ----------
